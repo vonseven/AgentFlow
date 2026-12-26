@@ -111,6 +111,7 @@ class TestEngineeringLayer1(unittest.TestCase):
             for sample in (
                 "runs/demo/state.json", "local_runs/x.json", "demo.run.lock", "_ai_workspace/tmp.txt",
                 "demo/control/state.json", "workspace/t-job_1/TASK.md", "deliveries/t/job_1/list.txt",
+                "demo/handoff/batch_1/START.md", "provisional/t/job_1/result.md", "demo/Finish-batch_1.cmd",
                 "client.pem", ".env.local",
             ):
                 proc = subprocess.run(

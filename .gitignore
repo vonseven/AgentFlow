@@ -9,6 +9,12 @@ tmp_runs/
 control/
 workspace/
 deliveries/
+handoff/
+provisional/
+CodeM.cmd
+WorkBuddy.cmd
+Status.cmd
+Finish-batch_*.cmd
 *.run.lock
 *.pem
 *.key

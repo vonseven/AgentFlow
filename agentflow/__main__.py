@@ -14,10 +14,32 @@ def parser():
     cli.add_argument("--root", help="现场目录，须位于框架目录外")
     subs = cli.add_subparsers(dest="action", required=True)
     subs.add_parser("agents", help="发现入口，不创建会话")
-    subs.add_parser("init", help="创建现场").add_argument("goal")
+    init = subs.add_parser("init", help="创建现场")
+    init.add_argument("goal")
+    init.add_argument("--require", dest="requirements", action="append", default=[], help="编号=强制要求，可重复")
+    init.add_argument("--decision", dest="decisions", action="append", default=[], help="已确认决策，可重复")
+    init.add_argument("--kit", action="store_true", help="生成 Windows 接管入口")
+    init.add_argument("--source", dest="sources", action="append", default=[], help="仅在未拆任务就接管时使用的原件")
+    subs.add_parser("kit", help="为已有项目生成 Windows 接管入口")
+    subs.add_parser("recover", help="接管收件后交还 Codex，列出待审核项")
+    take = subs.add_parser("takeover", help="交给一个已授权工具接手全部可执行任务")
+    take.add_argument("agent")
+    take.add_argument("--request")
+    take.add_argument("--files", action="store_true", help="仅生成文件包")
+    take.add_argument("--brief", action="store_true", help="文件模式只显示可复制的交接指令")
+    take.add_argument("--extra", action="store_true", help="确认再次返工")
+    take.add_argument("--interactive", action="store_true")
+    take.add_argument("--timeout", type=int, default=900)
+    take.add_argument("--test", dest="tests", action="append", default=[], help="此次 ACP 收件明确允许的已绑定测试")
+    end = subs.add_parser("finish", help="按接管编号收件、检查并暂验")
+    end.add_argument("batch")
+    end.add_argument("--stopped", action="store_true")
+    end.add_argument("--abort", action="store_true", help="放弃本批结果，保留原文件")
+    end.add_argument("--test", dest="tests", action="append", default=[], help="显式指定已绑定测试脚本")
     subs.add_parser("status", help="查看计划或指定任务的检查结果").add_argument("name", nargs="?")
     add = subs.add_parser("add", help="创建任务，输出为 out/ 下的相对文件名")
     add.add_argument("name")
+    add.add_argument("--covers", action="append", default=[], help="覆盖的需求编号，可重复")
     for flag in ("agent", "goal", "avoid"):
         add.add_argument("--" + flag, required=True)
     for flag, dest in (("out", "outputs"), ("check", "checks"), ("source", "sources"),
@@ -58,10 +80,15 @@ def main():
     cli = parser()
     args = vars(cli.parse_args())
     root, action = args.pop("root"), args.pop("action")
+    brief = args.pop("brief", False)
     if not root and action != "agents":
         cli.error("请在子命令前指定 --root")
     try:
         result = agents() if action == "agents" else getattr(Flow(root), action)(**args)
+        if brief and result.get("phase") == "HANDOFF" and "instruction" in result:
+            print(f"HANDOFF  {result['id']}\n\n{result['instruction']}\n")
+            print(f"确认执行端停止后，双击 Finish-{result['id']}.cmd 或运行子命令 {result['collect']}")
+            return 0
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
     except (SimLabError, ValueError, OSError) as exc:

@@ -56,7 +56,7 @@ def agents() -> dict:
 
 
 def run_acp(argv: list[str], directory: Path, prompt: str, timeout: int, *,
-            interactive: bool = False) -> tuple[str, str]:
+            interactive: bool = False, on_session=None) -> tuple[str, str]:
     """一次任务一个前台 ACP 会话。只读回最终文本，不落盘协议流、鉴权或推理内容。"""
     ensure(0 < timeout <= 86400, "TIMEOUT", "超时应在 1 到 86400 秒之间")
     deadline = time.monotonic() + timeout
@@ -139,6 +139,8 @@ def run_acp(argv: list[str], directory: Path, prompt: str, timeout: int, *,
         ensure(caps.get("protocolVersion") == 1, "ACP_VERSION", "需要 ACP v1")
         session = call(2, "session/new", cwd=str(directory), mcpServers=[]).get("sessionId")
         ensure(isinstance(session, str) and session, "NO_SESSION", "未取得有效会话")
+        if on_session:
+            on_session(session)
         result = call(3, "session/prompt", sessionId=session, prompt=[{"type": "text", "text": prompt}])
         ensure(not denied, "PERMISSION_REQUIRED", "授权请求未批准，请检查客户端或交互式运行")
         ensure(result.get("stopReason") == "end_turn", "INCOMPLETE", f"执行未完成 {result.get('stopReason')}")

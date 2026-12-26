@@ -85,9 +85,21 @@ def prepare(path: Path, task: dict, attempt: dict, sources: dict[str, Path],
         "交付文件", *["out/" + x for x in task["outputs"]],
         *[f"- out/{file} 须包含 {value!r}" for file, value in task["contains"]],
         "本次反馈：" + (feedback or "首次施工"),
-        "只在当前目录工作，不访问上级目录、不联网、不安装、不提交。禁止修改任务卡和输入。",
+        "只在接管包内工作，不联网、不安装、不提交。禁止修改任务卡和输入。"
+        if attempt.get("batch") else "只在当前目录工作，不访问上级目录、不联网、不安装、不提交。禁止修改任务卡和输入。",
         "不要自行宣布验收通过。如有阻塞，明确报告缺项。",
     ]
+    if attempt.get("batch_deps"):
+        lines.append("同批上游（从接管根目录读取），先完成上游再使用其最终版")
+        lines.extend(attempt["batch_deps"])
+    if attempt.get("criteria"):
+        lines.extend(["逐项自检，必须新建 evidence/checks.txt。以下每个编号至少一条证据，多条分行写。",
+                      "格式为 编号|out/文件名|该文件中连续的原文片段。每条请直接摘抄短句，不要转述，不写表头或省略号。",
+                      "每条证据核对其引用文件，不能引用别的文件中的文字。确认已逐一覆盖后再交付。",
+                      "二进制文件可改引 evidence/ 下的文字依据。"])
+        lines.extend(f"{rid} {text}" for rid, text in attempt["criteria"].items())
+    if attempt.get("batch"):
+        lines.append("任务卡及输入只读。不得修改同批上游已完成的文件。")
     if attempt["kind"] == "supplement":
         lines.append("只允许在 evidence/ 追加证据，不得修改原交付文件。")
     elif task["reply"]:
@@ -104,10 +116,42 @@ def has_content(file: Path) -> bool:
         return any(chunk.strip() for chunk in iter(lambda: stream.read(65536), b""))
 
 
+def evidence_errors(path, actual, criteria, outputs):
+    """只核验编号、引用和原文，是否满足业务语义仍需复核。"""
+    if not criteria:
+        return []
+    receipt = "evidence/checks.txt"
+    if receipt not in actual:
+        return ["缺少 " + receipt]
+    errors, seen, entries = [], set(), set()
+    for line in locate(path, receipt).read_text("utf-8-sig", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        rid, sep, rest = line.partition("|")
+        file, _, quote = rest.partition("|")
+        rid, file, quote = rid.strip(), file.strip(), quote.strip()
+        if file in outputs and not file.startswith(("out/", "evidence/")):
+            file = "out/" + file
+        entry = (rid, file, quote)
+        if not sep or rid not in criteria or entry in entries:
+            errors.append(f"未知、重复或格式错误的证据编号 {rid[:48]}")
+            continue
+        entries.add(entry)
+        seen.add(rid)
+        if (file not in actual or file == receipt or not file.startswith(("out/", "evidence/"))
+                or not quote or quote in {"TODO", "待补", "略", "...", "…"}
+                or quote not in locate(path, file).read_text("utf-8-sig", errors="replace")):
+            errors.append(f"{rid} 引用无效，请核对 {file[:100]} 原文 {quote[:48]!r}")
+    errors.extend(f"缺少证据 {rid}" for rid in criteria if rid not in seen)
+    return errors
+
+
 def inspect_files(path: Path, task: dict, attempt: dict) -> dict:
     actual = inventory(path)
     expected = {"out/" + p for p in task["outputs"]}
     errors = []
+    if "evidence/BLOCKED.md" in actual:
+        errors.append("执行端报告阻塞，详见 evidence/BLOCKED.md")
     changed = sorted(k for k in actual.keys() | attempt["base"].keys()
                      if actual.get(k) != attempt["base"].get(k))
     for k in changed:
@@ -120,6 +164,9 @@ def inspect_files(path: Path, task: dict, attempt: dict) -> dict:
             f = locate(path, k)
             if not has_content(f):
                 errors.append(f"空交付 {k}")
+            elif f.stat().st_size < 256 and f.read_text("utf-8-sig", errors="replace").strip().casefold() in {
+                    "todo", "todo.", "tbd", "待补", "待完成", "占位符", "未完成", "暂无内容", "...", "…"}:
+                errors.append(f"占位交付 {k}")
             elif f.suffix.lower() == ".json":
                 try:
                     json.loads(f.read_text("utf-8-sig"))
@@ -131,9 +178,13 @@ def inspect_files(path: Path, task: dict, attempt: dict) -> dict:
     if attempt["kind"] == "supplement":
         if not any(k.startswith("evidence/") and has_content(locate(path, k)) for k in actual):
             errors.append("缺少补充证据")
-    elif not expected.intersection(changed):
+    elif not expected.intersection(changed) and attempt["kind"] != "recheck":
         errors.append("未观察到交付内容变更")
-    return {"files": actual, "changed": changed, "errors": errors}
+    proof = evidence_errors(path, actual, attempt.get("criteria"), task["outputs"])
+    report = {"files": actual, "changed": changed, "errors": errors + proof}
+    if proof and not errors:
+        report["only_evidence"] = True
+    return report
 
 
 def check_outputs(names: list[str]):
