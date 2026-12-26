@@ -1,0 +1,75 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "example-scenario-id",
+  "version": "1.0.0",
+  "title": "请填写剧本名称",
+  "goal": "请用 1-3 句话写清本次推演要证明的核心目标与验收意图",
+  "boundaries": [
+    "仅在授权工作区内行动，严禁读取总控私有目录或未来事件",
+    "严禁触碰真实生产业务、真实凭据或未授权外部网络",
+    "发生异常或误操作立即暂停保留现场"
+  ],
+  "target_profile": {
+    "target_type": "请填写被测对象类型（如 workbench_v1 / web_readonly / dir_artifacts / dialogue_persona）",
+    "workspace_adapter": "snapshot_dir",
+    "evidence_adapters": [],
+    "required_capabilities": ["workspace_dir", "baseline_snapshot"],
+    "optional_capabilities": [],
+    "eol_policy": "strict",
+    "adapter_config": {
+      "tracked_subdir": "artifacts"
+    }
+  },
+  "roles": {
+    "executor": {
+      "visible": ["goal", "boundaries", "current_event_card", "workspace"],
+      "allowed_actions": ["lock_plan", "verify", "seal", "pause", "supplement"],
+      "forbidden_actions": ["read_control_dir", "approve_gate", "modify_sealed_evidence"]
+    },
+    "auditor": {
+      "visible": ["all_run_plan", "private_rubric", "all_evidence", "decisions"],
+      "allowed_actions": ["audit_check", "audit_decide", "summary"],
+      "forbidden_actions": ["modify_workspace_deliverables"]
+    }
+  },
+  "initial_state": {
+    "fixtures_dir": "fixtures",
+    "fixtures_target_subdir": "artifacts",
+    "notes": "请说明初始样本与前置环境假设"
+  },
+  "private_rubric_file": "rubric.json",
+  "events": [
+    {
+      "id": "E01",
+      "title": "示例事件 1（核实或修改）",
+      "kind": "verify_only",
+      "depends_on": [],
+      "input_mode": "none",
+      "prompt": "请写清执行者可见的任务目标、边界与需提交的证据（严禁包含私有答案或后续剧情）。",
+      "object_policies": {
+        "sample.txt": "readonly"
+      },
+      "required_evidence": ["file_fingerprint", "manual_observation"],
+      "allow_product_fail_as_valid_finding": false,
+      "max_repairs": 2,
+      "timeout_sec": 180
+    }
+  ],
+  "randomization": {
+    "interchangeable_groups": [],
+    "twist_pools": {}
+  },
+  "gates": [
+    {
+      "id": "G1",
+      "after_event": "E01",
+      "title": "终审门禁",
+      "require_human_signoff": false
+    }
+  ],
+  "stop_conditions": {
+    "max_steps": 10,
+    "max_repairs_per_event": 2,
+    "max_env_retries_per_event": 2
+  }
+}

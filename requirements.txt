@@ -1,0 +1,10 @@
+# simulation-lab 依赖说明
+# 核心引擎（simlab.core / cli / linter / planner / fsm / auditor / preflight）仅使用 Python >= 3.12 标准库，零强制第三方依赖。
+# 以下为按需安装的可选适配器依赖（无对应场景时无需安装）：
+#
+# Web / 移动 H5 只读自动取证适配器（adapters/web_readonly.py，Windows 优先复用本机 Edge）：
+# playwright>=1.45
+#
+# 工作台历史剧本起始夹具生成器（可选，仅在重新生成虚构 Office 夹具时需要）：
+# openpyxl>=3.1
+# python-docx>=1.1

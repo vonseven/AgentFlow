@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>虚构跨端只读订单查询样例</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 system-ui, "Microsoft YaHei", sans-serif; background: #f6f8fb; color: #1f2937; }
+  header { background: #17335e; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+  main { max-width: 960px; margin: 16px auto; padding: 0 12px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; background: #fff; padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 12px; }
+  select, input, button { min-height: 38px; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; }
+  button { background: #1d4ed8; color: #fff; border-color: #1d4ed8; cursor: pointer; }
+  .meta { margin: 8px 0; font-size: 13px; color: #475569; }
+  .card-list { display: grid; gap: 8px; }
+  .row-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .empty { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; padding: 14px; border-radius: 8px; display: none; }
+  /* 仅用于自动化故障注入测试（?bug=clip_h5） */
+  body.bug-clip-h5 .required-status-badge { position: relative; left: 460px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<header>
+  <strong id="app-title">订单只读查询演示</strong>
+  <small id="app-version">v1.0-fixture</small>
+</header>
+<main>
+  <div class="toolbar">
+    <select id="store-select" aria-label="门店">
+      <option value="">全部门店</option>
+      <option value="北店">北店</option>
+      <option value="南店">南店</option>
+    </select>
+    <select id="status-select" aria-label="状态">
+      <option value="">全部状态</option>
+      <option value="待处理">待处理</option>
+      <option value="已完成">已完成</option>
+    </select>
+    <input id="keyword-input" type="text" placeholder="按订单编号搜索">
+    <button id="reset-btn" type="button">重置</button>
+  </div>
+  <div class="meta" id="result-meta">共 6 条记录</div>
+  <div class="empty" id="empty-box">暂无匹配订单，请调整筛选条件。</div>
+  <div class="card-list" id="order-list"></div>
+</main>
+<script>
+const ORDERS = [
+  { id: "T01", store: "北店", name: "湖滨餐盒", status: "已完成" },
+  { id: "T02", store: "北店", name: "湖滨餐盒", status: "待处理" },
+  { id: "T03", store: "南店", name: "保温袋",   status: "待处理" },
+  { id: "T04", store: "南店", name: "封箱带",   status: "已完成" },
+  { id: "T05", store: "北店", name: "标签纸",   status: "待处理" },
+  { id: "T06", store: "北店", name: "周转箱",   status: "已完成" }
+];
+const params = new URLSearchParams(window.location.search);
+const bugMode = params.get("bug") || "";
+if (bugMode === "clip_h5") {
+  document.body.classList.add("bug-clip-h5");
+}
+const storeSel = document.getElementById("store-select");
+const statusSel = document.getElementById("status-select");
+const kwInput = document.getElementById("keyword-input");
+const resetBtn = document.getElementById("reset-btn");
+const listEl = document.getElementById("order-list");
+const metaEl = document.getElementById("result-meta");
+const emptyEl = document.getElementById("empty-box");
+
+function render() {
+  const s = storeSel.value;
+  const st = statusSel.value;
+  const kw = kwInput.value.trim().toUpperCase();
+  let rows = ORDERS.filter(r => (!s || r.store === s) && (!st || r.status === st) && (!kw || r.id.toUpperCase().includes(kw)));
+  // 仅用于 T13 故障注入测试：返回数量同样是 2 条，但把 T05 错换成 T06
+  if (bugMode === "wrong_id" && s === "北店" && st === "待处理") {
+    rows = [ORDERS[1], ORDERS[5]];
+  }
+  metaEl.textContent = `共 ${rows.length} 条记录`;
+  if (rows.length === 0) {
+    listEl.innerHTML = "";
+    emptyEl.style.display = "block";
+    return;
+  }
+  emptyEl.style.display = "none";
+  listEl.innerHTML = rows.map(r => (
+    `<div class="row-card" data-item-id="${r.id}">` +
+    `<span><strong>${r.id}</strong> · ${r.store} · ${r.name}</span>` +
+    `<span class="required-status-badge">${r.status}</span>` +
+    `</div>`
+  )).join("");
+}
+
+storeSel.addEventListener("change", render);
+statusSel.addEventListener("change", render);
+kwInput.addEventListener("input", render);
+resetBtn.addEventListener("click", () => {
+  storeSel.value = "";
+  statusSel.value = "";
+  kwInput.value = "";
+  render();
+});
+render();
+</script>
+</body>
+</html>

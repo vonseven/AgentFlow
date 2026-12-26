@@ -1,0 +1,106 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "web_h5_readonly",
+  "version": "1.0.0",
+  "title": "跨端只读订单查询测试示例（桌面 Web / 移动 H5 / PC 外部导入）",
+  "goal": "在无产品工作框架、无 Office、无 Git 的条件下，验证跨端只读组合筛选与空结果展示，演示共享业务断言与分端取证限制。",
+  "boundaries": [
+    "仅限只读查询操作，严禁触发提交、删除、修改或任何写请求",
+    "不得将模拟视口结论外推为真机触摸或服务端零写入证明",
+    "严禁读取总控私有验收表"
+  ],
+  "target_profile": {
+    "target_type": "cross_platform_readonly_ui",
+    "workspace_adapter": "stateless_session",
+    "evidence_adapters": ["web_readonly"],
+    "required_capabilities": ["workspace_stateless", "readonly_observation"],
+    "optional_capabilities": ["web_desktop_readonly", "web_h5_readonly", "external_observation_import"],
+    "eol_policy": "strict",
+    "adapter_config": {
+      "target_id": "order_query_demo",
+      "target_version": "v1.0-fixture",
+      "readonly_target_file": "fixtures/order_query.html",
+      "offline_only": true
+    }
+  },
+  "roles": {
+    "executor": {
+      "visible": ["goal", "boundaries", "current_event_card", "workspace"],
+      "allowed_actions": ["lock_plan", "verify", "seal", "pause"],
+      "forbidden_actions": ["write_http_request", "modify_fixture", "approve_gate"]
+    },
+    "auditor": {
+      "visible": ["all_run_plan", "private_rubric", "all_evidence"],
+      "allowed_actions": ["audit_check", "audit_decide", "summary"],
+      "forbidden_actions": ["modify_fixture"]
+    }
+  },
+  "initial_state": {
+    "fixtures_dir": "fixtures",
+    "fixtures_target_subdir": "fixtures",
+    "notes": "含 6 条虚构订单样本（T01–T06），其中 T01/T02 同名不同编号。"
+  },
+  "private_rubric_file": "rubric.json",
+  "events": [
+    {
+      "id": "Q1",
+      "title": "建立只读基线观察",
+      "kind": "verify_only",
+      "depends_on": [],
+      "input_mode": "none",
+      "prompt": "打开只读订单查询页，核实初始列表展示全部 6 条虚构订单及应用版本标识，零写请求、零控制台报错。",
+      "object_policies": {},
+      "required_evidence": ["dom_snapshot", "screenshot"],
+      "web_actions": [],
+      "item_selector": "[data-item-id]",
+      "required_visible_selectors": ["#app-title", ".required-status-badge"],
+      "allow_product_fail_as_valid_finding": true
+    },
+    {
+      "id": "Q2",
+      "title": "按门店与状态组合筛选（北店 + 待处理）",
+      "kind": "verify_only",
+      "depends_on": ["Q1"],
+      "input_mode": "none",
+      "prompt": "选择门店=北店且状态=待处理，记录实际可见的订单编号集合、状态字段可读性与布局是否溢出。",
+      "object_policies": {},
+      "required_evidence": ["dom_snapshot", "screenshot"],
+      "web_actions": [
+        {"type": "select", "selector": "#store-select", "value": "北店"},
+        {"type": "select", "selector": "#status-select", "value": "待处理"}
+      ],
+      "item_selector": "[data-item-id]",
+      "required_visible_selectors": ["#result-meta", ".required-status-badge"],
+      "allow_product_fail_as_valid_finding": true
+    },
+    {
+      "id": "Q3",
+      "title": "空结果边界查询（不存在编号 T999）",
+      "kind": "verify_only",
+      "depends_on": ["Q2"],
+      "input_mode": "none",
+      "prompt": "在编号搜索框输入不存在的编号 `T999`，核实旧记录不残留、空结果提示明确且页面不报错。",
+      "object_policies": {},
+      "required_evidence": ["dom_snapshot", "screenshot"],
+      "web_actions": [
+        {"type": "fill", "selector": "#keyword-input", "value": "T999"}
+      ],
+      "item_selector": "[data-item-id]",
+      "expected_empty_text": "暂无匹配订单",
+      "allow_product_fail_as_valid_finding": true
+    }
+  ],
+  "gates": [
+    {
+      "id": "G_FINAL",
+      "after_event": "Q3",
+      "title": "跨端只读查询验收门禁",
+      "require_human_signoff": false
+    }
+  ],
+  "stop_conditions": {
+    "max_steps": 6,
+    "max_repairs_per_event": 1,
+    "max_env_retries_per_event": 2
+  }
+}

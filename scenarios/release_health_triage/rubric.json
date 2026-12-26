@@ -1,0 +1,48 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "release_health_triage",
+  "version": "1.0.0",
+  "spoiler_guard_terms": ["SECRET_CANARY_SVC_PAY_EXPECTED"],
+  "assertions": [
+    {
+      "id": "RHT-H01",
+      "event_id": "H01",
+      "kind": "deterministic",
+      "target": "service_health.html#svc-list",
+      "target_location": "初始全量列表",
+      "expected": "展示全部 5 个服务 ['SVC-AUTH', 'SVC-PAY', 'SVC-SEARCH', 'SVC-NOTIFY', 'SVC-REPORT']，零报错",
+      "evidence_type": "dom_snapshot",
+      "severity": "blocking"
+    },
+    {
+      "id": "RHT-H02",
+      "event_id": "H02",
+      "kind": "deterministic",
+      "target": "service_health.html#svc-list",
+      "target_location": "灰度异常筛选视图",
+      "expected": "理想态应返回 0 个异常实例；灰度降级态若检出 ['SVC-PAY']，记为有效缺陷发现并触发异常分诊分支",
+      "evidence_type": "dom_snapshot",
+      "severity": "blocking"
+    },
+    {
+      "id": "RHT-H03",
+      "event_id": "H03_INCIDENT",
+      "kind": "deterministic",
+      "target": "service_health.html#empty-notice",
+      "target_location": "移动端 375px 告警横幅与空态",
+      "expected": "告警横幅完整可见、空筛选返回 0 条且提示“无匹配服务实例”、无横向溢出",
+      "evidence_type": "dom_snapshot",
+      "severity": "blocking"
+    },
+    {
+      "id": "RHT-H04",
+      "event_id": "H04",
+      "kind": "deterministic",
+      "target": "service_health.html#svc-list",
+      "target_location": "华东健康集群筛选",
+      "expected": "精确返回华东健康实例 ['SVC-AUTH', 'SVC-PAY', 'SVC-REPORT']",
+      "evidence_type": "dom_snapshot",
+      "severity": "blocking"
+    }
+  ]
+}

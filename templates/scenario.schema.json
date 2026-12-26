@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/vonseven/simulation-lab/templates/scenario.schema.json",
+  "title": "simulation-lab 剧本公开定义（scenario.json）",
+  "description": "面向执行者与总控的声明式剧本配置，严禁包含私有答案或禁泄词。",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "scenario_id",
+    "version",
+    "goal",
+    "boundaries",
+    "target_profile",
+    "roles",
+    "events",
+    "gates",
+    "stop_conditions"
+  ],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "type": "string", "const": "2.0" },
+    "scenario_id": { "type": "string", "pattern": "^[a-zA-Z0-9_-]{2,64}$" },
+    "version": { "type": "string", "minLength": 1 },
+    "title": { "type": "string" },
+    "goal": { "type": "string", "minLength": 4 },
+    "boundaries": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 2 }
+    },
+    "private_rubric_file": { "type": "string", "default": "rubric.json" },
+    "target_profile": {
+      "type": "object",
+      "required": ["workspace_adapter", "required_capabilities"],
+      "properties": {
+        "workspace_adapter": {
+          "type": "string",
+          "enum": ["git_workspace", "snapshot_dir", "stateless_session"]
+        },
+        "evidence_adapters": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["workbench_v1", "web_readonly", "dialogue_persona"]
+          }
+        },
+        "required_capabilities": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "optional_capabilities": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "eol_policy": {
+          "type": "string",
+          "enum": ["strict", "allow_lf_equivalence"],
+          "default": "strict"
+        },
+        "adapter_config": { "type": "object" }
+      }
+    },
+    "roles": {
+      "type": "object",
+      "required": ["executor"],
+      "properties": {
+        "executor": { "type": "object" },
+        "auditor": { "type": "object" },
+        "human_decider": { "type": "object" }
+      }
+    },
+    "initial_state": {
+      "type": "object",
+      "properties": {
+        "fixtures_dir": { "type": "string" },
+        "fixtures_target_subdir": { "type": "string" },
+        "target_version": { "type": "string" },
+        "sample_batch": { "type": "string" }
+      }
+    },
+    "entry_events": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "kind", "depends_on", "input_mode", "prompt", "required_evidence"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "kind": {
+            "type": "string",
+            "enum": ["prep", "modify", "verify_only", "dialogue", "decision"]
+          },
+          "depends_on": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "input_mode": {
+            "type": "string",
+            "enum": ["none", "new_files", "optional"]
+          },
+          "prompt": { "type": "string", "minLength": 4 },
+          "object_policies": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "enum": ["readonly", "allow_modify", "must_modify", "forbid_touch"]
+            }
+          },
+          "required_evidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string" }
+          },
+          "branches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["when", "next_event"],
+              "properties": {
+                "when": { "type": "object" },
+                "next_event": { "type": "string" },
+                "priority": { "type": "integer" }
+              }
+            }
+          },
+          "max_loops": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "after_event"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "after_event": { "type": "string", "minLength": 1 },
+          "is_final": { "type": "boolean" },
+          "require_human_signoff": { "type": "boolean" }
+        }
+      }
+    },
+    "randomization": {
+      "type": "object",
+      "properties": {
+        "shuffle_groups": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "twist_pool": { "type": "array" }
+      }
+    },
+    "stop_conditions": {
+      "type": "object",
+      "required": ["max_steps"],
+      "properties": {
+        "max_steps": { "type": "integer", "minimum": 1 },
+        "max_repairs_per_event": { "type": "integer", "minimum": 0 },
+        "max_env_retries_per_event": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

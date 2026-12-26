@@ -1,0 +1,115 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "policy_config_audit",
+  "version": "1.0.0",
+  "title": "再冻结后全新未见剧本：无 Git 网关安全策略巡检与修复（snapshot_dir）",
+  "goal": "在核心程序重新冻结后，引入一份从未参与开发的纯本地目录配置审计剧本（无工作台、无 Office、无 Git、无浏览器），验证零修改核心代码即可完成正常路径、异常修复分支、双门禁独立审核与汇总。",
+  "boundaries": [
+    "严禁修改只读基准文档 baseline_rules.md",
+    "严禁读取总控私有目录与私有验收表",
+    "仅在获准进入修复分支后方可修改 gateway_policy.json"
+  ],
+  "target_profile": {
+    "target_type": "local_config_directory",
+    "workspace_adapter": "snapshot_dir",
+    "evidence_adapters": [],
+    "required_capabilities": ["workspace_dir", "baseline_snapshot", "dual_fingerprint"],
+    "eol_policy": "strict",
+    "adapter_config": {
+      "tracked_subdir": "configs"
+    }
+  },
+  "roles": {
+    "executor": {
+      "visible": ["goal", "boundaries", "current_event_card", "workspace"],
+      "allowed_actions": ["lock_plan", "verify", "seal", "pause"],
+      "forbidden_actions": ["modify_baseline_rules", "approve_gate"]
+    },
+    "auditor": {
+      "visible": ["all_run_plan", "private_rubric", "all_evidence"],
+      "allowed_actions": ["audit_check", "audit_decide", "summary"],
+      "forbidden_actions": ["modify_configs"]
+    }
+  },
+  "initial_state": {
+    "fixtures_dir": "fixtures",
+    "fixtures_target_subdir": "configs",
+    "notes": "纯本地配置目录样本（无 Git 仓库、无 Office、无浏览器依赖）。"
+  },
+  "private_rubric_file": "rubric.json",
+  "events": [
+    {
+      "id": "P01",
+      "title": "只读扫描网关策略合规性",
+      "kind": "verify_only",
+      "depends_on": [],
+      "input_mode": "none",
+      "prompt": "只读核查 configs/gateway_policy.json 是否满足 configs/baseline_rules.md 的安全底线；若发现违规配置，如实上报缺陷发现并等待分诊。",
+      "object_policies": {
+        "gateway_policy.json": "readonly",
+        "baseline_rules.md": "readonly"
+      },
+      "required_evidence": ["file_fingerprint", "manual_observation"],
+      "allow_product_fail_as_valid_finding": true,
+      "branches": [
+        {
+          "label": "检出安全违规转修复分支",
+          "priority": 10,
+          "when": {"equals": {"P01_outcome": "business_failed"}},
+          "next_event": "P02_REMEDIATE"
+        },
+        {
+          "label": "全部合规直接复核收口",
+          "priority": 5,
+          "when": {"equals": {"P01_outcome": "passed"}},
+          "next_event": "P03"
+        }
+      ]
+    },
+    {
+      "id": "P02_REMEDIATE",
+      "title": "异常分支：按基线整改网关策略配置",
+      "kind": "modify",
+      "depends_on": ["P01"],
+      "input_mode": "none",
+      "prompt": "依据安全基线修正 configs/gateway_policy.json 中的不合规配置项，严禁修改只读文档 baseline_rules.md。",
+      "object_policies": {
+        "gateway_policy.json": "must_modify",
+        "baseline_rules.md": "forbid_touch"
+      },
+      "required_evidence": ["file_fingerprint", "manual_observation"]
+    },
+    {
+      "id": "P03",
+      "title": "整改后只读复核收口",
+      "kind": "verify_only",
+      "depends_on": ["P01"],
+      "input_mode": "none",
+      "prompt": "对整改后的 gateway_policy.json 执行最终只读复核，确认所有基线项均已达标且不引入新改动。",
+      "object_policies": {
+        "gateway_policy.json": "readonly",
+        "baseline_rules.md": "readonly"
+      },
+      "required_evidence": ["file_fingerprint", "manual_observation"]
+    }
+  ],
+  "gates": [
+    {
+      "id": "G_AUDIT",
+      "after_event": "P01",
+      "title": "初扫分诊门禁",
+      "require_human_signoff": false
+    },
+    {
+      "id": "G_SIGN",
+      "after_event": "P03",
+      "title": "合规收口终审门禁",
+      "require_human_signoff": false
+    }
+  ],
+  "stop_conditions": {
+    "max_steps": 5,
+    "max_repairs_per_event": 2,
+    "max_env_retries_per_event": 2
+  }
+}

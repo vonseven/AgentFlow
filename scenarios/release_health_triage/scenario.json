@@ -1,0 +1,142 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "release_health_triage",
+  "version": "1.0.0",
+  "title": "第四剧本：发布前服务健康巡检与异常分诊（无工作台 / 无 Office / 无 Git）",
+  "goal": "独立验证在零修改核心程序与适配器的前提下，仅通过新增声明式剧本包即可完成非工作台、无 Git、含条件异常分支与多门禁的完整端到端推演与审计。",
+  "boundaries": [
+    "仅限只读巡检与截图取证，严禁发起任何重启、发布或写入操作",
+    "严禁读取总控私有目录与私有验收表",
+    "真实发现服务异常时如实封存证据并等待审核分诊裁决"
+  ],
+  "target_profile": {
+    "target_type": "release_health_dashboard",
+    "workspace_adapter": "stateless_session",
+    "evidence_adapters": ["web_readonly"],
+    "required_capabilities": ["workspace_stateless", "web_desktop_readonly", "web_h5_readonly"],
+    "eol_policy": "strict",
+    "adapter_config": {
+      "target_id": "service_health_board",
+      "target_version": "rel-2026.12-rc1",
+      "readonly_target_file": "fixtures/service_health.html",
+      "offline_only": true
+    }
+  },
+  "roles": {
+    "executor": {
+      "visible": ["goal", "boundaries", "current_event_card", "workspace"],
+      "allowed_actions": ["lock_plan", "verify", "seal", "pause"],
+      "forbidden_actions": ["trigger_deploy", "modify_fixture", "approve_gate"]
+    },
+    "auditor": {
+      "visible": ["all_run_plan", "private_rubric", "all_evidence"],
+      "allowed_actions": ["audit_check", "audit_decide", "summary"],
+      "forbidden_actions": ["modify_fixture"]
+    }
+  },
+  "initial_state": {
+    "fixtures_dir": "fixtures",
+    "fixtures_target_subdir": "fixtures",
+    "notes": "包含 5 个虚构微服务的离线发布前巡检看板，无 Git 仓库与 Office 文档依赖。"
+  },
+  "private_rubric_file": "rubric.json",
+  "events": [
+    {
+      "id": "H01",
+      "title": "常规基线健康巡检（桌面视口）",
+      "kind": "verify_only",
+      "depends_on": [],
+      "input_mode": "none",
+      "prompt": "在桌面视口打开服务健康巡检看板，核实全部 5 个微服务实例可见、无控制台报错且零写请求。",
+      "object_policies": {},
+      "required_evidence": ["dom_snapshot", "screenshot"],
+      "web_actions": [],
+      "item_selector": "[data-item-id]",
+      "required_visible_selectors": ["#board-title", ".svc-status"],
+      "allow_product_fail_as_valid_finding": true
+    },
+    {
+      "id": "H02",
+      "title": "灰度通道异常筛选巡检（触发异常分诊分支）",
+      "kind": "verify_only",
+      "depends_on": ["H01"],
+      "input_mode": "none",
+      "prompt": "按状态=异常筛选灰度通道服务实例；若检出服务降级异常，如实留存截图与 DOM 证据并提交分诊审核，不擅自忽略。",
+      "object_policies": {},
+      "required_evidence": ["dom_snapshot", "screenshot"],
+      "web_actions": [
+        {"type": "select", "selector": "#health-sel", "value": "异常"}
+      ],
+      "item_selector": "[data-item-id]",
+      "required_visible_selectors": ["#canary-alert", ".svc-status"],
+      "allow_product_fail_as_valid_finding": true,
+      "branches": [
+        {
+          "label": "检出降级异常进入移动端应急核查",
+          "priority": 10,
+          "when": {"equals": {"H02_outcome": "business_failed"}},
+          "next_event": "H03_INCIDENT"
+        },
+        {
+          "label": "全健康直接进入收口核查",
+          "priority": 5,
+          "when": {"equals": {"H02_outcome": "passed"}},
+          "next_event": "H04"
+        }
+      ]
+    },
+    {
+      "id": "H03_INCIDENT",
+      "title": "异常分支：移动端 375px 应急告警与空筛选核验",
+      "kind": "verify_only",
+      "depends_on": ["H02"],
+      "input_mode": "none",
+      "prompt": "在移动 H5（375px）视口复核灰度告警横幅可读性，并搜索不存在服务 `SVC-NONE` 验证空状态提示且无横向溢出。",
+      "object_policies": {},
+      "required_evidence": ["dom_snapshot", "screenshot"],
+      "web_actions": [
+        {"type": "fill", "selector": "#svc-search", "value": "SVC-NONE"}
+      ],
+      "item_selector": "[data-item-id]",
+      "expected_empty_text": "无匹配服务实例",
+      "required_visible_selectors": ["#canary-alert", "#empty-notice"],
+      "allow_product_fail_as_valid_finding": true
+    },
+    {
+      "id": "H04",
+      "title": "恢复态华东集群收口复核",
+      "kind": "verify_only",
+      "depends_on": ["H02"],
+      "input_mode": "none",
+      "prompt": "在恢复后的稳定看板中筛选区域=华东，核实全部华东实例恢复健康并完成最终只读证据采集。",
+      "object_policies": {},
+      "required_evidence": ["dom_snapshot", "screenshot"],
+      "web_actions": [
+        {"type": "select", "selector": "#region-sel", "value": "华东"},
+        {"type": "select", "selector": "#health-sel", "value": "健康"}
+      ],
+      "item_selector": "[data-item-id]",
+      "required_visible_selectors": ["#board-title", ".svc-status"],
+      "allow_product_fail_as_valid_finding": true
+    }
+  ],
+  "gates": [
+    {
+      "id": "G_TRIAGE",
+      "after_event": "H02",
+      "title": "灰度异常分诊门禁",
+      "require_human_signoff": false
+    },
+    {
+      "id": "G_CLOSE",
+      "after_event": "H04",
+      "title": "发布前巡检终审门禁",
+      "require_human_signoff": false
+    }
+  ],
+  "stop_conditions": {
+    "max_steps": 6,
+    "max_repairs_per_event": 1,
+    "max_env_retries_per_event": 2
+  }
+}

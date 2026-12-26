@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>发布前服务健康巡检看板（虚构离线样例）</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 system-ui, "Microsoft YaHei", sans-serif; background: #f8fafc; color: #0f172a; }
+  header { background: #0f2942; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+  main { max-width: 920px; margin: 16px auto; padding: 0 12px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; background: #fff; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 12px; }
+  select, input, button { min-height: 36px; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; }
+  button { background: #0369a1; color: #fff; border-color: #0369a1; cursor: pointer; }
+  .banner { display: none; padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+  .grid { display: grid; gap: 8px; }
+  .svc { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .tag-ok { color: #166534; background: #dcfce7; padding: 2px 8px; border-radius: 4px; }
+  .tag-bad { color: #991b1b; background: #fee2e2; padding: 2px 8px; border-radius: 4px; }
+  .empty { display: none; padding: 14px; border-radius: 8px; background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; }
+</style>
+</head>
+<body>
+<header>
+  <strong id="board-title">发布前服务健康巡检</strong>
+  <small id="release-ver">rel-2026.12-rc1</small>
+</header>
+<main>
+  <div id="canary-alert" class="banner">灰度降级告警：支付网关（SVC-PAY）探针失败，请按应急分诊核查。</div>
+  <div class="bar">
+    <select id="region-sel" aria-label="集群区域">
+      <option value="">全部区域</option>
+      <option value="华东">华东</option>
+      <option value="华南">华南</option>
+    </select>
+    <select id="health-sel" aria-label="健康状态">
+      <option value="">全部状态</option>
+      <option value="健康">健康</option>
+      <option value="异常">异常</option>
+    </select>
+    <input id="svc-search" type="text" placeholder="搜索服务编码">
+    <button id="btn-reset" type="button">重置</button>
+  </div>
+  <div id="empty-notice" class="empty">当前筛选条件下无匹配服务实例。</div>
+  <div id="svc-list" class="grid"></div>
+</main>
+<script>
+const params = new URLSearchParams(window.location.search);
+const canaryDegraded = params.get("env") === "canary_degraded";
+const SERVICES = [
+  { id: "SVC-AUTH",   region: "华东", name: "身份认证", status: "健康" },
+  { id: "SVC-PAY",    region: "华东", name: "支付网关", status: canaryDegraded ? "异常" : "健康" },
+  { id: "SVC-SEARCH", region: "华南", name: "检索服务", status: "健康" },
+  { id: "SVC-NOTIFY", region: "华南", name: "消息触达", status: "健康" },
+  { id: "SVC-REPORT", region: "华东", name: "报表导出", status: "健康" }
+];
+if (canaryDegraded) {
+  document.getElementById("canary-alert").style.display = "block";
+}
+const regionSel = document.getElementById("region-sel");
+const healthSel = document.getElementById("health-sel");
+const searchEl = document.getElementById("svc-search");
+const listEl = document.getElementById("svc-list");
+const emptyEl = document.getElementById("empty-notice");
+
+function render() {
+  const r = regionSel.value;
+  const h = healthSel.value;
+  const q = searchEl.value.trim().toUpperCase();
+  const rows = SERVICES.filter(s => (!r || s.region === r) && (!h || s.status === h) && (!q || s.id.includes(q)));
+  if (rows.length === 0) {
+    listEl.innerHTML = "";
+    emptyEl.style.display = "block";
+    return;
+  }
+  emptyEl.style.display = "none";
+  listEl.innerHTML = rows.map(s => (
+    `<div class="svc" data-item-id="${s.id}">` +
+    `<span><strong>${s.id}</strong> · ${s.name}（${s.region}）</span>` +
+    `<span class="svc-status ${s.status === '异常' ? 'tag-bad' : 'tag-ok'}">${s.status}</span>` +
+    `</div>`
+  )).join("");
+}
+
+regionSel.addEventListener("change", render);
+healthSel.addEventListener("change", render);
+searchEl.addEventListener("input", render);
+document.getElementById("btn-reset").addEventListener("click", () => {
+  regionSel.value = "";
+  healthSel.value = "";
+  searchEl.value = "";
+  render();
+});
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "web_h5_readonly",
+  "version": "1.0.0",
+  "spoiler_guard_terms": ["SECRET_EXPECTED_SET_T02_T05"],
+  "assertions": [
+    {
+      "id": "WEB-Q1",
+      "event_id": "Q1",
+      "kind": "deterministic",
+      "target": "order_query.html#order-list",
+      "target_location": "初始列表",
+      "expected": "初始精确展示 6 条订单 ['T01', 'T02', 'T03', 'T04', 'T05', 'T06']，零控制台报错",
+      "evidence_type": "dom_snapshot",
+      "severity": "blocking"
+    },
+    {
+      "id": "WEB-Q2",
+      "event_id": "Q2",
+      "kind": "deterministic",
+      "target": "order_query.html#order-list",
+      "target_location": "北店+待处理筛选结果",
+      "expected": "精确返回集合 ['T02', 'T05']（若把 T05 换成 T06 即使数量同为 2 也必须判失败），且 H5 375px 无裁切遮挡",
+      "evidence_type": "dom_snapshot",
+      "severity": "blocking"
+    },
+    {
+      "id": "WEB-Q3",
+      "event_id": "Q3",
+      "kind": "deterministic",
+      "target": "order_query.html#empty-box",
+      "target_location": "空结果提示区",
+      "expected": "返回 0 条记录且展示“暂无匹配订单”，旧记录不残留",
+      "evidence_type": "dom_snapshot",
+      "severity": "blocking"
+    }
+  ]
+}

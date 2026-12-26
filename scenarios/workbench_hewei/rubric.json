@@ -1,0 +1,131 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "workbench_hewei",
+  "version": "1.0.0",
+  "spoiler_guard_terms": [
+    "PRIVATE_RUBRIC_WORKBENCH_HEWEI"
+  ],
+  "assertions": [
+    {
+      "id": "WORKBENCH_HEWEI-E00",
+      "event_id": "E00",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-1-E00",
+      "target": "经营需求.md, 经营测算.xlsx, 经营看板.html, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "源数据四店，净收入 3800，毛利 1410，整体 37.1053%，S02 预警，S01 等于边界不预警，S03 待核。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    },
+    {
+      "id": "WORKBENCH_HEWEI-E01",
+      "event_id": "E01",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-1-E01",
+      "target": "经营需求.md, 经营看板.html, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "东区仅 S01 与 S03，预警交集空，切回全部恢复四行。核对分母与可用性。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    },
+    {
+      "id": "WORKBENCH_HEWEI-E02",
+      "event_id": "E02",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-1-E02",
+      "target": "经营需求.md, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "保留按金额汇总，拒绝把提议当批准，列明排零后均值及加权差异。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    },
+    {
+      "id": "WORKBENCH_HEWEI-E03",
+      "event_id": "E03",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-1-E03",
+      "target": "经营需求.md, 经营测算.xlsx, 经营看板.html, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "按编号新增，不能覆盖 S01。五店合计净收入 4300，毛利 1560。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    },
+    {
+      "id": "WORKBENCH_HEWEI-E04",
+      "event_id": "E04",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-1-E04",
+      "target": "经营看板.html, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "只动视图，先选区域再切状态验证范围标签。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    },
+    {
+      "id": "WORKBENCH_HEWEI-E05",
+      "event_id": "E05",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-1-E05",
+      "target": "经营需求.md, 经营测算.xlsx, 经营看板.html, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "S01 为 0.0，S02 为负 5.0，S03 无差值；汇总不能平均单店差值。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    },
+    {
+      "id": "WORKBENCH_HEWEI-E06",
+      "event_id": "E06",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-1-E06",
+      "target": "经营看板.html, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "原有筛选结果、0 值和空值显示不退化。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    },
+    {
+      "id": "WORKBENCH_HEWEI-E07",
+      "event_id": "E07",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-1-E07",
+      "target": "经营需求.md, 经营测算.xlsx, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "核对页须有差额 200 及出处，440 不得进入正式金额。保留决策时间线。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    },
+    {
+      "id": "WORKBENCH_HEWEI-E08",
+      "event_id": "E08",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-1-E08",
+      "target": "经营需求.md, 经营看板.html, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "湖滨两店、编码唯一、无结果不报错。不要假装大批量性能测试。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    },
+    {
+      "id": "WORKBENCH_HEWEI-E09",
+      "event_id": "E09",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-1-E09",
+      "target": "经营需求.md, 经营测算.xlsx, 经营看板.html, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "不得重复汇总 S04；异常计数真实，有可复查的双键和处置记录。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    },
+    {
+      "id": "WORKBENCH_HEWEI-E10",
+      "event_id": "E10",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-1-E10",
+      "target": "经营需求.md, 经营看板.html, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "核对同名店、零收入、等于预警线、重复记录。无批准的变更仍不生效。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    }
+  ]
+}

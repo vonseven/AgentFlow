@@ -1,0 +1,12 @@
+# 新版通用底座与文档统一使用 LF，避免 Windows/Git 跨平台换行漂移
+* text=auto eol=lf
+*.py text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+*.txt text eol=lf
+*.html text eol=lf
+
+# 原首版程序包含历史混合换行，保持旧快照字节及文件指纹不变
+推演总控与审计/*.py -text
+推演总控与审计/底座原始基准.json -text

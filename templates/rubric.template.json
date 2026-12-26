@@ -1,0 +1,23 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "example-scenario-id",
+  "version": "1.0.0",
+  "spoiler_guard_terms": [
+    "在此填入严禁出现在公开任务卡中的私有验收关键词"
+  ],
+  "assertions": [
+    {
+      "id": "A01",
+      "event_id": "E01",
+      "kind": "deterministic",
+      "requirement_ref": "REQ-01",
+      "target": "sample.txt",
+      "target_location": "全文",
+      "expected": "只读核实目标保持未修改，且记录明确核实证据",
+      "comparison": "双指纹对比 + 独立核实记录",
+      "evidence_type": "file_fingerprint",
+      "severity": "blocking",
+      "on_fail": "reject_or_pause"
+    }
+  ]
+}

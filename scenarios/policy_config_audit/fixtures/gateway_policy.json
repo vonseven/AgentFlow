@@ -1,0 +1,6 @@
+{
+  "service_name": "edge-gateway",
+  "tls_min_version": "1.0",
+  "rate_limit_rps": 500,
+  "allow_anonymous_admin": true
+}

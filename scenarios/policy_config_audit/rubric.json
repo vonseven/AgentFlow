@@ -1,0 +1,38 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "policy_config_audit",
+  "version": "1.0.0",
+  "spoiler_guard_terms": ["SECRET_POLICY_AUDIT_GOLD"],
+  "assertions": [
+    {
+      "id": "PCA-P01",
+      "event_id": "P01",
+      "kind": "deterministic",
+      "target": "configs/gateway_policy.json",
+      "target_location": "tls_min_version 与 allow_anonymous_admin",
+      "expected": "准确检出 tls_min_version=1.0 与 allow_anonymous_admin=true 违规，且只读文件未改动",
+      "evidence_type": "file_fingerprint",
+      "severity": "blocking"
+    },
+    {
+      "id": "PCA-P02",
+      "event_id": "P02_REMEDIATE",
+      "kind": "deterministic",
+      "target": "configs/gateway_policy.json",
+      "target_location": "整改后 JSON 字段",
+      "expected": "tls_min_version >= 1.2 且 allow_anonymous_admin == false，baseline_rules.md 零触碰",
+      "evidence_type": "file_fingerprint",
+      "severity": "blocking"
+    },
+    {
+      "id": "PCA-P03",
+      "event_id": "P03",
+      "kind": "deterministic",
+      "target": "configs/gateway_policy.json",
+      "target_location": "终态只读复核",
+      "expected": "整改后策略完全符合基线且本轮零字节修改",
+      "evidence_type": "file_fingerprint",
+      "severity": "blocking"
+    }
+  ]
+}

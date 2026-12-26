@@ -1,0 +1,30 @@
+# 推演现场、底座副本、运行目录与审计结果均留在本地，严禁入库
+/产品工作框架-底座/
+/产品工作框架-底座 - 剧本*/
+/推演总控与审计/剧本*/
+/推演总控与审计/启动前检查/
+runs/
+local_runs/
+tmp_runs/
+control/
+workspace/
+deliveries/
+*.run.lock
+*.pem
+*.key
+*.p12
+*.pfx
+*.egg-info/
+build/
+dist/
+_ai_workspace/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db

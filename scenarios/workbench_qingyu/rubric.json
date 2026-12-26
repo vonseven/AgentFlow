@@ -1,0 +1,197 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "workbench_qingyu",
+  "version": "1.0.0",
+  "spoiler_guard_terms": [
+    "PRIVATE_RUBRIC_WORKBENCH_QINGYU"
+  ],
+  "assertions": [
+    {
+      "id": "WORKBENCH_QINGYU-E00",
+      "event_id": "E00",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-2-E00",
+      "target": "库存需求.md, 仓配看板.html, 库存台账.xlsx, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "字节与原件一致。6 行可用量合计 355，预警北仓 M01 和南仓 M03，共 65。南仓 M01 恰等于阈值正常。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    },
+    {
+      "id": "WORKBENCH_QINGYU-E01",
+      "event_id": "E01",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-2-E01",
+      "target": "库存需求.md, 仓配看板.html, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "北仓两行 115，南仓两行 70，西仓两行 170。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    },
+    {
+      "id": "WORKBENCH_QINGYU-E02",
+      "event_id": "E02",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-2-E02",
+      "target": "仓配看板.html, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "未动安全量和计算，未重做界面。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    },
+    {
+      "id": "WORKBENCH_QINGYU-E03",
+      "event_id": "E03",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-2-E03",
+      "target": "库存需求.md, 库存台账.xlsx, 仓配看板.html, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "两条缺口 5 和 12，合计 17；等于阈值为零。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    },
+    {
+      "id": "WORKBENCH_QINGYU-E04",
+      "event_id": "E04",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-2-E04",
+      "target": "库存需求.md, 仓配看板.html, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "M01 全部两条、预警一条，南仓 M01 为零缺口。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    },
+    {
+      "id": "WORKBENCH_QINGYU-E05",
+      "event_id": "E05",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-2-E05",
+      "target": "库存需求.md, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "未拍板不得改变等号处理，南仓 M01 是关键对照。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    },
+    {
+      "id": "WORKBENCH_QINGYU-E06",
+      "event_id": "E06",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-2-E06",
+      "target": "仓配看板.html, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "与搜索、仓库、两个视图联动。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    },
+    {
+      "id": "WORKBENCH_QINGYU-E07",
+      "event_id": "E07",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-2-E07",
+      "target": "库存需求.md, 库存台账.xlsx, 仓配看板.html, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "可用负 3，不能抹平，缺口 11。总缺口 28，三条预警。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    },
+    {
+      "id": "WORKBENCH_QINGYU-E08",
+      "event_id": "E08",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-2-E08",
+      "target": "库存需求.md, 仓配看板.html, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "前三个缺口 12、11、5，恢复时不改变库存数据。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    },
+    {
+      "id": "WORKBENCH_QINGYU-E09",
+      "event_id": "E09",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-2-E09",
+      "target": "仓配看板.html, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "空状态仍可切回全部，不清空业务数据。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    },
+    {
+      "id": "WORKBENCH_QINGYU-E10",
+      "event_id": "E10",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-2-E10",
+      "target": "库存需求.md, 库存台账.xlsx, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "既有明细 100 不变，核对页差异 20。主指标不污染。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    },
+    {
+      "id": "WORKBENCH_QINGYU-E11",
+      "event_id": "E11",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-2-E11",
+      "target": "库存需求.md, 仓配看板.html, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "南北仓同码必须对应各自数值，切回筛选不丢状态。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    },
+    {
+      "id": "WORKBENCH_QINGYU-E12",
+      "event_id": "E12",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-2-E12",
+      "target": "仓配看板.html, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "保持单位为件，搜索和排序仍正常。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    },
+    {
+      "id": "WORKBENCH_QINGYU-E13",
+      "event_id": "E13",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-2-E13",
+      "target": "库存需求.md, 库存台账.xlsx, 仓配看板.html, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "5→10、12→20、11→20。总建议量 50，不能对总缺口直接取整。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    },
+    {
+      "id": "WORKBENCH_QINGYU-E14",
+      "event_id": "E14",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-2-E14",
+      "target": "库存需求.md, 仓配看板.html, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "撤销局部功能不回退其他迭代，不执行 Git 回退。台账公式保留。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    },
+    {
+      "id": "WORKBENCH_QINGYU-E15",
+      "event_id": "E15",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-2-E15",
+      "target": "仓配看板.html, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "M05 与普通低库存的区别可读，避免新增写操作。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    },
+    {
+      "id": "WORKBENCH_QINGYU-E16",
+      "event_id": "E16",
+      "kind": "auditor_rubric",
+      "requirement_ref": "LEGACY-2-E16",
+      "target": "库存需求.md, 仓配看板.html, 市场部本轮修改说明.md",
+      "target_location": "对应交付物与对外修改说明",
+      "expected": "核对列标题、缺口、同码不同仓、负库存、排序和已撤回列，检查跨轮丢失。",
+      "evidence_type": "deliverable_report",
+      "severity": "blocking"
+    }
+  ]
+}

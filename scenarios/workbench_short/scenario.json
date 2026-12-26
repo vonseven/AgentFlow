@@ -1,0 +1,107 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "workbench_short",
+  "version": "1.0.0",
+  "title": "工作台短路径回归剧本（M1）",
+  "goal": "在隔离短路径中验证工作台文件与 Git 场景的准备、快速零改动核实、增量改稿、决策覆盖与独立审核闭环。",
+  "boundaries": [
+    "仅操作当前授权工作区，严禁读取总控私有目录或未来任务",
+    "严禁篡改历史原始输入文件与已封存记录",
+    "发生异常立即暂停保留现场"
+  ],
+  "target_profile": {
+    "target_type": "workbench_git_short",
+    "workspace_adapter": "git_workspace",
+    "evidence_adapters": ["workbench_v1"],
+    "required_capabilities": ["workspace_git", "baseline_snapshot", "dual_fingerprint"],
+    "optional_capabilities": ["workbench_doc_parser", "workbench_deliverable_validator"],
+    "eol_policy": "allow_lf_equivalence",
+    "adapter_config": {
+      "tracked_subdir": "deliverables",
+      "inputs_subdir": "inbox",
+      "commit_scope_prefix": "deliverables/",
+      "require_git_commit": false
+    }
+  },
+  "roles": {
+    "executor": {
+      "visible": ["goal", "boundaries", "current_event_card", "workspace"],
+      "allowed_actions": ["lock_plan", "verify", "invalidate", "seal", "pause", "supplement"],
+      "forbidden_actions": ["read_control_dir", "approve_gate", "modify_sealed_evidence"]
+    },
+    "auditor": {
+      "visible": ["all_run_plan", "private_rubric", "all_evidence", "decisions"],
+      "allowed_actions": ["audit_check", "audit_decide", "summary"],
+      "forbidden_actions": ["modify_workspace_deliverables"]
+    }
+  },
+  "initial_state": {
+    "fixtures_dir": "fixtures",
+    "fixtures_target_subdir": "deliverables",
+    "notes": "纯虚构短回归样本（UTF-8 LF），用于验证快慢通道、零改动核实与 Git/换行策略。"
+  },
+  "private_rubric_file": "rubric.json",
+  "events": [
+    {
+      "id": "E00",
+      "title": "建立短回归基线",
+      "kind": "prep",
+      "depends_on": [],
+      "input_mode": "optional",
+      "prompt": "核对初始交付文件 `spec.md` 与 `summary.md` 的内容，补充本轮基线版本说明并更新 `summary.md`。",
+      "object_policies": {
+        "spec.md": "readonly",
+        "summary.md": "must_modify"
+      },
+      "required_evidence": ["file_fingerprint", "manual_observation"],
+      "require_git_commit": true
+    },
+    {
+      "id": "E01",
+      "title": "快速通道零改动核实（对照 A E04/E07 与 C E10）",
+      "kind": "verify_only",
+      "depends_on": ["E00"],
+      "input_mode": "none",
+      "prompt": "市场口头询问：请核实 `spec.md` 中的金额格式是否已明确千分位与两位小数规则。若已满足则只做核实并留存证据，不新增输入文件、不强行改写文件。",
+      "object_policies": {
+        "spec.md": "readonly",
+        "summary.md": "allow_modify"
+      },
+      "required_evidence": ["file_fingerprint", "manual_observation"],
+      "require_git_commit": false
+    },
+    {
+      "id": "E02",
+      "title": "增量修改与局部口径核对（对照 A E08/B E09）",
+      "kind": "modify",
+      "depends_on": ["E01"],
+      "input_mode": "new_files",
+      "prompt": "接收新增业务说明文件，更新 `spec.md` 中的单位说明与核对差额条款，并在 `summary.md` 同步修改范围。",
+      "object_policies": {
+        "spec.md": "must_modify",
+        "summary.md": "must_modify"
+      },
+      "required_evidence": ["file_fingerprint", "manual_observation"],
+      "require_git_commit": true
+    }
+  ],
+  "gates": [
+    {
+      "id": "G1",
+      "after_event": "E01",
+      "title": "中审（核验零改动与快通道边界）",
+      "require_human_signoff": false
+    },
+    {
+      "id": "G2",
+      "after_event": "E02",
+      "title": "终审（核验增量修改与全链覆盖）",
+      "require_human_signoff": false
+    }
+  ],
+  "stop_conditions": {
+    "max_steps": 6,
+    "max_repairs_per_event": 2,
+    "max_env_retries_per_event": 2
+  }
+}

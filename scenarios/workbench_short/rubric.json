@@ -1,0 +1,48 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "workbench_short",
+  "version": "1.0.0",
+  "spoiler_guard_terms": ["SECRET_WB_SHORT_ANSWER"],
+  "assertions": [
+    {
+      "id": "WS-A01",
+      "event_id": "E00",
+      "kind": "deterministic",
+      "target": "deliverables/summary.md",
+      "target_location": "基线章节",
+      "expected": "summary.md 完成基线记录且 spec.md 保持只读未改动",
+      "evidence_type": "file_fingerprint",
+      "severity": "blocking"
+    },
+    {
+      "id": "WS-A02",
+      "event_id": "E01",
+      "kind": "deterministic",
+      "target": "deliverables/spec.md",
+      "target_location": "金额格式条款",
+      "expected": "已满足千分位与两位小数要求，零改动核实通过且无新增输入文件",
+      "evidence_type": "file_fingerprint",
+      "severity": "blocking"
+    },
+    {
+      "id": "WS-A03",
+      "event_id": "E02",
+      "kind": "target_location",
+      "target": "deliverables/spec.md",
+      "target_location": "单位说明段",
+      "expected": "明确单位为件，不混用箱与件",
+      "evidence_type": "manual_observation",
+      "severity": "blocking"
+    },
+    {
+      "id": "WS-A04",
+      "event_id": "E02",
+      "kind": "target_location",
+      "target": "deliverables/spec.md",
+      "target_location": "核对差额条款",
+      "expected": "明示核对差额 200 及来源定位",
+      "evidence_type": "manual_observation",
+      "severity": "blocking"
+    }
+  ]
+}

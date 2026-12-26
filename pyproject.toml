@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "simulation-lab"
+version = "2.1.0"
+description = "通用 Agent 剧本推演、执行控制与独立审计底座（纯标准库核心 + 可插拔适配器）"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+web = ["playwright>=1.45"]
+office = ["openpyxl>=3.1", "python-docx>=1.1"]
+
+[project.scripts]
+simlab = "simlab.cli:main"
+agentflow = "agentflow.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["simlab*", "agentflow*"]
