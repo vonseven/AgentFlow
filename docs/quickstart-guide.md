@@ -1,6 +1,6 @@
 # 小白从零上手指南（文件夹怎么建、开几个窗口、怎么让 AI 跑起来）
 
-> 本文用于原有的三方剧本推演，假设仓库位于 `D:\tools\AgentFlow`。日常的跨工具派工请看 [AgentFlow 操作手册](agentflow-guide.md)。
+> 本文用于原有的三方剧本推演，假设仓库位于 `D:\tools\Coordination Lab`。日常的跨工具派工请看 [Coordination Lab 操作手册](agentflow-guide.md)。
 
 如果你刚接手 `simulation-lab`，看不懂一堆 CLI 命令没关系。**你完全不需要手敲复杂命令，也不用复制总控程序**——所有命令都可以让对应的 AI 对话窗口帮你执行，你只需要搞清楚 **“文件夹怎么放”** 和 **“开哪 3 个 AI 对话窗口”**。
 
@@ -9,9 +9,9 @@
 ## 一、先破除最常见的 3 个误解
 
 1. **要不要复制总控文件夹？—— 不用！**
-   - `D:\tools\AgentFlow` 永远只有这一份，它是你的“工具箱 + 剧本库”。
+   - `D:\tools\Coordination Lab` 永远只有这一份，它是你的“工具箱 + 剧本库”。
    - 哪怕同时跑 3 个、5 个剧本，也**全部共用这一份 `simulation-lab`**，不要复制它。
-2. **剧本文件夹放哪里？—— 放在 `AgentFlow\scenarios\<你的剧本名>\` 里。**
+2. **剧本文件夹放哪里？—— 放在 `Coordination Lab\scenarios\<你的剧本名>\` 里。**
    - 每个新需求对应 `scenarios\` 下的一个新子文件夹（比如 `scenarios/my_order_test/`）。
    - 里面只有 3 样东西：`scenario.json`（考题）、`rubric.json`（标准答案）、`fixtures/`（可选模拟素材）。
 3. **每次推演产生的文件放哪里？—— 放在仓库外面的新建运行文件夹里！**
@@ -29,10 +29,10 @@
 ```text
 【文件夹】                                   【AI 对话窗口与授权目录】
 
-D:\tools\AgentFlow                  ┌──► 窗口 1：编剧窗口（打开 simulation-lab）
+D:\tools\Coordination Lab           ┌──► 窗口 1：编剧窗口（打开 Coordination Lab）
   ├── simlab/         (核心程序，不动)         │    写完 scenarios/<新剧本>/ 并通过 lint 就关掉！
   ├── prompts/        (三方提示词)             │
-  └── scenarios/                              └──► 窗口 2：总控 + 审核窗口（打开 simulation-lab
+  └── scenarios/                              └──► 窗口 2：总控 + 审核窗口（打开 Coordination Lab
         └── my_case/  (新写的剧本包)                 + 可访问 D:\sim-runs\run-01\control\ 与只读 workspace\）
                                                    负责：初始化、发单张任务卡、独立审核、签发回执
 
@@ -46,8 +46,8 @@ D:\sim-runs\run-01\   (仓库外！每次推演新建)
 
 | 窗口 | 打开/授权哪个目录 | 核心任务 | 用完怎么处理 |
 |---|---|---|---|
-| **窗口 1：编剧** | `D:\tools\AgentFlow` | 听你的大白话目标，在 `scenarios/<剧本名>/` 写剧本并跑静态检查 | **写完检查通过后立刻关掉！** 因为它看过答案，不能再去当执行者 |
-| **窗口 2：总控 + 审核** | `D:\tools\AgentFlow`（加仓库外 `run-01\` 目录） | ① 帮你初始化推演并投递第 1 张卡；② 执行者送审后，对照 `control\` 里的答案独立审核签发回执；③ 放行后发下一张卡 | 贯穿整场推演，是你的“发牌员 + 裁判” |
+| **窗口 1：编剧** | `D:\tools\Coordination Lab` | 听你的大白话目标，在 `scenarios/<剧本名>/` 写剧本并跑静态检查 | **写完检查通过后立刻关掉！** 因为它看过答案，不能再去当执行者 |
+| **窗口 2：总控 + 审核** | `D:\tools\Coordination Lab`（加仓库外 `run-01\` 目录） | ① 帮你初始化推演并投递第 1 张卡；② 执行者送审后，对照 `control\` 里的答案独立审核签发回执；③ 放行后发下一张卡 | 贯穿整场推演，是你的“发牌员 + 裁判” |
 | **窗口 3：执行** | **只打开** `D:\sim-runs\run-01\workspace\` | 只看自己目录里的 `_simlab_view/current_task.md`，按步骤完成当前任务，收到 `IN_REVIEW` 或遇异常立刻停下向你汇报 | 同时跑多个剧本时，每个剧本各自开一个独立的执行窗口 |
 
 ---
@@ -58,7 +58,7 @@ D:\sim-runs\run-01\   (仓库外！每次推演新建)
 
 ### 第 1 步：开【窗口 1：编剧】，把你的大白话变成合规剧本
 
-1. 新开一个 AI 对话窗口，工作目录选 `D:\tools\AgentFlow`。
+1. 新开一个 AI 对话窗口，工作目录选 `D:\tools\Coordination Lab`。
 2. 直接把下面这段话改改目标发给它：
 
 ```text
@@ -76,7 +76,7 @@ D:\sim-runs\run-01\   (仓库外！每次推演新建)
 
 ### 第 2 步：开【窗口 2：总控 + 审核】，初始化运行现场并发第 1 张卡
 
-1. 新开一个 AI 对话窗口，工作目录选 `D:\tools\AgentFlow`（确保它能读写 `D:\sim-runs\run-01`）。
+1. 新开一个 AI 对话窗口，工作目录选 `D:\tools\Coordination Lab`（确保它能读写 `D:\sim-runs\run-01`）。
 2. 直接把下面这段话发给它：
 
 ```text
@@ -98,16 +98,16 @@ D:\sim-runs\run-01\   (仓库外！每次推演新建)
 
 #### 方式 A：个人省心协作模式（推荐新手先用这个！）
 
-执行窗口自己通过 CLI 调用 `simlab exec ...`（需让 Python 找到 `simulation-lab`，在命令前设 `PYTHONPATH=D:\tools\AgentFlow` 即可，不会读取答案）：
+执行窗口自己通过 CLI 调用 `simlab exec ...`（需让 Python 找到 `simulation-lab`，在命令前设 `PYTHONPATH="D:\tools\Coordination Lab"` 即可，不会读取答案）：
 
 ```text
 你现在担任推演执行者，只能在当前工作区 D:\sim-runs\run-01\workspace 内工作。
-严禁查看或读取 D:\sim-runs\run-01\control 以及 D:\tools\AgentFlow 中的任何剧本或答案文件！
+严禁查看或读取 D:\sim-runs\run-01\control 以及 D:\tools\Coordination Lab 中的任何剧本或答案文件！
 
 本次运行参数：
 - 控制区参数（仅用于传给 simlab CLI 命令，严禁直接读文件）：D:\sim-runs\run-01\control
 - 你的专属 session_id：<粘贴第 2 步拿到的 session_id>
-- 调用命令前请设环境变量 PYTHONPATH=D:\tools\AgentFlow，使用 python -B -X utf8 -m simlab ...
+- 调用命令前请设环境变量 PYTHONPATH="D:\tools\Coordination Lab"，使用 python -B -X utf8 -m simlab ...
 
 请先阅读当前目录下的 _simlab_view/status.md 和 _simlab_view/current_task.md，然后严格按顺序推进：
 1. 先用 exec lock-plan 锁定你的事前计划、预期和反例（锁定前严禁改任何目标文件）；
@@ -182,5 +182,5 @@ D:\sim-runs\run-01\   (仓库外！每次推演新建)
 |---|---|
 | **想同时跑 3 个剧本，怎么建目录和窗口？** | 不用复制 `simulation-lab`！在仓库外建 `D:\sim-runs\run-01`、`run-02`、`run-03` 三个运行目录；开 **3 个独立的执行窗口**，分别只打开各自的 `workspace\`；总控/审核窗口可以 1 个统一管，也可以按剧本各开 1 个。 |
 | **跑了一半想把执行窗口从 CodeM 换成 Codex 或 Antigravity？** | 让**窗口 2（总控）**执行 `simlab run handoff --control <ctrl> --new-executor-id <新名字> --operator-id me`。旧窗口立刻失效无法再写入，你把新 `session_id` 发给新客户端窗口（依然只打开同一个 `workspace\`）即可无缝接管。 |
-| **执行窗口里老要写 `PYTHONPATH=...` 嫌麻烦怎么办？** | 在本机终端执行一次只读可编辑安装即可省去 `PYTHONPATH`：`pip install --no-build-isolation --no-deps -e D:\tools\AgentFlow`。之后在任意目录都能直接运行 `python -B -X utf8 -m simlab ...`。 |
+| **执行窗口里老要写 `PYTHONPATH=...` 嫌麻烦怎么办？** | 在本机终端执行一次只读可编辑安装即可省去 `PYTHONPATH`：`pip install --no-build-isolation --no-deps -e "D:\tools\Coordination Lab"`。之后在任意目录都能直接运行 `python -B -X utf8 -m simlab ...`。 |
 | **运行目录能不能建在 `simulation-lab` 仓库里面？** | **强烈不建议！** 一是防止误把运行数据提交到 GitHub，二是防止执行窗口打开仓库时直接看到 `scenarios/` 里的私有 `rubric.json` 答案。永远把 `run-xx` 建在仓库外面。 |

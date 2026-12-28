@@ -1,4 +1,4 @@
-# AgentFlow 首版验收记录
+# Coordination Lab 首版验收记录
 
 2026-12-26 · Windows · Python 3.14.6 · [使用说明](agentflow-guide.md) · [施工简案](agentflow-build-brief.md)
 
@@ -24,7 +24,7 @@
 | 项目 | 运行 | 通过 | 失败或报错 | 跳过 |
 |---|---:|---:|---:|---:|
 | 原有推演与工程回归 | 39 | 38 | 0 | 1 |
-| AgentFlow 新增回归 | 18 | 18 | 0 | 0 |
+| Coordination Lab 新增回归 | 18 | 18 | 0 | 0 |
 | 合计 | 57 | 56 | 0 | 1 |
 
 `python -B -X utf8 tests/run_all.py` 最终退出码 0。另用 `python -B -O -X utf8 -m unittest tests.test_agentflow` 复跑新增 18 项，全部通过，不重复计入总数。操作指南的 PowerShell 示例也在临时目录执行到上游签收和下游生成交接包。

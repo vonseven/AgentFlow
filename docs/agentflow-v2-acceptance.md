@@ -1,4 +1,4 @@
-# AgentFlow 接管与防遗漏验收记录
+# Coordination Lab 接管与防遗漏验收记录
 
 2026-12-27 · Windows · 飞书 CodeM 本机 ACP · WorkBuddy 5.13.2 桌面端
 
@@ -35,7 +35,7 @@ S07 在真实 CodeM 已返回、调度器尚未收件时注入主控异常。重
 | 命令 | 实测结果 |
 |---|---|
 | `python -B -X utf8 tests/run_all.py` | 共 78 项，77 通过，0 失败，0 错误。缺少旧版推演历史现场，跳过 1 项只读核对 |
-| `python -B -O -X utf8 -m unittest tests.test_takeover tests.test_agentflow` | AgentFlow 39 项全部通过，包含新增的 21 项接管测试。此处是优化模式复跑，不重复计入总数 |
+| `python -B -O -X utf8 -m unittest tests.test_takeover tests.test_agentflow` | Coordination Lab 39 项全部通过，包含新增的 21 项接管测试。此处是优化模式复跑，不重复计入总数 |
 
 [新增测试](../tests/test_takeover.py)中同一用例可有多种异常输入，覆盖下列故障与恢复路径。
 

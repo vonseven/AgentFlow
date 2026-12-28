@@ -2,6 +2,10 @@
 
 > 本文件记录 `simulation-lab` 的全部版本演进与重要提交，配合 Git Tag（`v1.0.0`、`v2.0.0` 等）使用，便于在本地与 GitHub 上直接识别当前版本与改造状态。
 
+## 未发布（基于 v2.1.0） · 2026-12-28
+
+- 项目由 AgentFlow 更名为 Coordination Lab，GitHub 仓库名为 `Coordination-Lab`。同步更新展示名称、克隆地址及示例路径。保留 `agentflow` 命令、模块名和环境变量。
+
 ## 未发布（基于 v2.1.0） · 2026-12-27
 
 - 新增 [AgentFlow 整包接管与恢复复核](docs/agentflow-takeover.md)。支持 Windows 人工选择 CodeM 或 WorkBuddy、仅有目标时的自主拆解、同批依赖、暂验与收回主控。保留旧现场和单项派工，未引入额外运行依赖。

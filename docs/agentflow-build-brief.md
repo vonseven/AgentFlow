@@ -1,8 +1,8 @@
-# AgentFlow 首版施工简案
+# Coordination Lab 首版施工简案
 
 2026-12-26 · 已确认并实施 · [使用说明](agentflow-guide.md) · [验收记录](agentflow-acceptance.md)
 
-**目标**　你在 Codex 里说一次需求，Codex 拆分任务、选工具、把关每项成果。AgentFlow 负责传递、等待、检查和恢复。低成本 Agent 按任务施工。首版用普通文件夹，目标是减少切窗、复制提示词和重复阅读，在同等质量下节省 Codex 额度。
+**目标**　你在 Codex 里说一次需求，Codex 拆分任务、选工具、把关每项成果。Coordination Lab 负责传递、等待、检查和恢复。低成本 Agent 按任务施工。首版用普通文件夹，目标是减少切窗、复制提示词和重复阅读，在同等质量下节省 Codex 额度。
 
 ## 1. 使用方式
 

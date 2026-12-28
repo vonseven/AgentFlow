@@ -1,10 +1,10 @@
-# AGENTS.md — `simulation-lab` 跨 Agent 仓库协作规范
+# AGENTS.md — Coordination Lab 跨 Agent 仓库协作规范
 
 本规范适用于所有访问或使用本仓库的 Agent（OpenAI Codex、Google Antigravity、飞书 CodeM 等）。所有面向用户的说明与新建文档默认使用简体中文，代码、命令与技术标识符保留原文。
 
-## AgentFlow 个人调度入口
+## Coordination Lab 个人调度入口
 
-用户明确要求用 AgentFlow 派工或继续已有现场时，先看 [使用说明](docs/agentflow-guide.md)。由 Codex 负责拆分、选择已授权工具、核实成果并记录验收结论。运行 `python -B -X utf8 -m agentflow agents` 发现入口，恢复时用 `--root <现场目录> status` 核实进度。优先复用已有签收结果，不重发状态不明的任务。WorkBuddy 文件交接按半自动报告。额度由用户值守。以下三方推演规则适用于原 `simlab` 推演。
+用户明确要求用 Coordination Lab 派工或继续已有现场时，先看 [使用说明](docs/agentflow-guide.md)。由 Codex 负责拆分、选择已授权工具、核实成果并记录验收结论。运行 `python -B -X utf8 -m agentflow agents` 发现入口，恢复时用 `--root <现场目录> status` 核实进度。优先复用已有签收结果，不重发状态不明的任务。WorkBuddy 文件交接按半自动报告。额度由用户值守。以下三方推演规则适用于原 `simlab` 推演。
 
 复杂任务先按[接管手册](docs/agentflow-takeover.md)在仓库外用 `init --kit` 保存目标、`--require` 原始要求、`--decision` 已确认决定和获准在拆分前转交的 `--source`，再用 `add --covers` 分配要求并按任务限定材料。向用户说明现场路径。恢复时先核实旧端停止和收件情况，有活动批次不抢占。接管结束后用 `recover` 收回主控，按 `review_order` 对照原件逐项复核。`PROVISIONAL` 不算签收。查清 `unmapped` 和 `pending`，仅以当前有效的 `ACCEPTED` 成果交付。
 

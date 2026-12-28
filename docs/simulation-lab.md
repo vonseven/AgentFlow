@@ -1,6 +1,6 @@
 # simulation-lab 推演底座手册
 
-[返回 AgentFlow 首页](../README.md) · [查看跨工具派工说明](agentflow-guide.md)
+[返回 Coordination Lab 首页](../README.md) · [查看跨工具派工说明](agentflow-guide.md)
 
 本手册介绍内置的剧本推演与独立审计工具。文中历史提交号和版本标签来自原项目。日常跨工具派工使用 `python -m agentflow`。
 
@@ -20,8 +20,8 @@
 
 - **不用复制 `simulation-lab` 程序！** 仓库永远只有一份；新剧本写在 `scenarios/<剧本名>/`，每次推演在**仓库外面**新建一个运行目录（如 `D:\sim-runs\run-01\`），程序会自动分成 `control/`（总控与答案）和 `workspace/`（执行工作区）。同时跑多个剧本就建多个 `run-01`/`run-02`，互不干扰。
 - **开 3 个独立的 AI 对话窗口**：
-  1. **编剧窗口**（打开 `simulation-lab`）：听你的大白话目标，在 `scenarios/<剧本名>/` 写剧本并通过 `lint`，**写完就关掉**（避免带着答案去执行）。
-  2. **总控 + 审核窗口**（打开 `simulation-lab` + 仓库外 `run-01/`）：帮你执行初始化、投递单步任务卡、审核并签发回执。
+  1. **编剧窗口**（打开 `Coordination Lab`）：听你的大白话目标，在 `scenarios/<剧本名>/` 写剧本并通过 `lint`，**写完就关掉**（避免带着答案去执行）。
+  2. **总控 + 审核窗口**（打开 `Coordination Lab` + 仓库外 `run-01/`）：帮你执行初始化、投递单步任务卡、审核并签发回执。
   3. **执行窗口**（**只打开** `D:\sim-runs\run-01\workspace\`，绝不看 `control/` 和剧本源码）：按 `_simlab_view/current_task.md` 单步推进，遇 `IN_REVIEW` 或异常立即停下。
 - 详细图文步骤与可直接复制的开窗提示词，请直接阅读 👉 [**docs/quickstart-guide.md**](quickstart-guide.md)。
 
@@ -30,7 +30,7 @@
 ### 仓库结构一览
 
 ```text
-AgentFlow/
+Coordination Lab/
 ├── agentflow/               # 跨工具派工与验收
 ├── simlab/                  # L1 通用控制与审计核心 + L2 六类可插拔适配器（纯标准库）
 ├── scenarios/               # L3 八个声明式剧本包（含历史三剧本迁移与跨场景通用验收样例）
@@ -240,7 +240,7 @@ python -B -X utf8 -m simlab run next --control D:\sim-runs\run01\control
 
 ## 9. 如何运行自动化测试
 
-原推演底座包含 39 项测试。统一测试入口还会运行 AgentFlow 回归，历史现场核对在没有样本时跳过。
+原推演底座包含 39 项测试。统一测试入口还会运行 Coordination Lab 回归，历史现场核对在没有样本时跳过。
 
 ```powershell
 python -B -X utf8 tests/run_all.py

@@ -1,6 +1,6 @@
-# AgentFlow 使用说明
+# Coordination Lab 使用说明
 
-在本项目的 Codex 对话里交代目标和允许使用的材料即可。Codex 拆分任务、选择工具、审核结果。AgentFlow 通过本地文件传递必要上下文，串行派工并保存每轮结果。Python 3.12 以上可直接运行，无需安装第三方包、初始化 Git 或启动后台服务。
+在本项目的 Codex 对话里交代目标和允许使用的材料即可。Codex 拆分任务、选择工具、审核结果。Coordination Lab 通过本地文件传递必要上下文，串行派工并保存每轮结果。Python 3.12 以上可直接运行，无需安装第三方包、初始化 Git 或启动后台服务。
 
 ## 长任务先准备接管
 
@@ -12,7 +12,7 @@ Codex 中断时按[接管与复核](agentflow-takeover.md)交给 CodeM 或 WorkB
 
 ## 日常怎么说
 
-> 用 AgentFlow 处理 D:\资料\演示需求.md，以 D:\工作现场\演示01 为现场。先列出核心规则，把演示页施工交给 CodeM。保留原件，按规则逐条验收，遗漏就定向返工。只用现有授权，遇到规则冲突再问我。
+> 用 Coordination Lab 处理 D:\资料\演示需求.md，以 D:\工作现场\演示01 为现场。先列出核心规则，把演示页施工交给 CodeM。保留原件，按规则逐条验收，遗漏就定向返工。只用现有授权，遇到规则冲突再问我。
 
 - 换对话时说“继续 D:\工作现场\演示01，先看上次停在哪里”。给出现场路径即可，不需要重发前一段对话。
 - 换工具时说“剩下的任务换给 WorkBuddy，保留已完成部分”。中控先核实旧任务停止，再复制本轮需要的文件。
@@ -33,19 +33,19 @@ Codex 中断时按[接管与复核](agentflow-takeover.md)交给 CodeM 或 WorkB
 下面命令由 Codex 在框架根目录调用。用一个新建的临时目录和虚构数据即可走完整个流程。示例选用通用文件交接，在本地模拟执行端写文件，全程不调用模型。
 
 ```powershell
-$root = Join-Path $env:TEMP ("agentflow-" + [guid]::NewGuid().ToString("N"))
-function Invoke-AgentFlowDemo {
+$root = Join-Path $env:TEMP ("coordination-lab-" + [guid]::NewGuid().ToString("N"))
+function Invoke-CoordinationLabDemo {
     $result = python -B -X utf8 -m agentflow --root $root @args
     if ($LASTEXITCODE -ne 0) { throw "请检查上一条命令的错误信息" }
     $result | ConvertFrom-Json
 }
-Invoke-AgentFlowDemo agents | Format-List
-Invoke-AgentFlowDemo init "虚构库存核对" | Out-Null
-Invoke-AgentFlowDemo add counts --agent file --goal "青色4件、橙色7件，计算合计" --out list.txt --contains "list.txt=11" --check "两色及数量、总计正确" --avoid "漏掉任一颜色" | Out-Null
-$job = Invoke-AgentFlowDemo dispatch counts --request r1
+Invoke-CoordinationLabDemo agents | Format-List
+Invoke-CoordinationLabDemo init "虚构库存核对" | Out-Null
+Invoke-CoordinationLabDemo add counts --agent file --goal "青色4件、橙色7件，计算合计" --out list.txt --contains "list.txt=11" --check "两色及数量、总计正确" --avoid "漏掉任一颜色" | Out-Null
+$job = Invoke-CoordinationLabDemo dispatch counts --request r1
 $job.instruction
 Set-Content -LiteralPath (Join-Path $job.work "out/list.txt") -Value "青色4，橙色7，合计11" -Encoding UTF8
-$row = (Invoke-AgentFlowDemo collect counts --attempt $job.attempt).tasks[0]
+$row = (Invoke-CoordinationLabDemo collect counts --attempt $job.attempt).tasks[0]
 Get-Content -LiteralPath (Join-Path $row.work "out/list.txt") -Encoding UTF8
 $row | Format-List
 ```
@@ -53,16 +53,16 @@ $row | Format-List
 在确认 `status` 为 `REVIEW` 且实际内容正确后，使用刚才的版本签收。
 
 ```powershell
-Invoke-AgentFlowDemo review counts accept --stamp $row.stamp --note "已核对青色4、橙色7，4+7=11" | Out-Null
-(Invoke-AgentFlowDemo status).tasks | Format-List id, status, delivery
+Invoke-CoordinationLabDemo review counts accept --stamp $row.stamp --note "已核对青色4、橙色7，4+7=11" | Out-Null
+(Invoke-CoordinationLabDemo status).tasks | Format-List id, status, delivery
 $root
 ```
 
 真实使用时，建任务选 `--agent codem`，派工命令会等待并自动收件，结果在 `tasks[0]`。不需要上例手动写文件和收件两行。对 `--agent workbuddy`，只交给它 `$job.instruction`，等它在指定目录完成后执行 `collect`。上游通过后即可派发下游，无需复制上游对话。
 
 ```powershell
-Invoke-AgentFlowDemo add note --agent workbuddy --after counts --goal "把 deps/counts/list.txt 改成一句中文摘要" --out summary.txt --check "三项数值均与上游相符" --avoid "只写总数" | Out-Null
-$job = Invoke-AgentFlowDemo dispatch note --request r1
+Invoke-CoordinationLabDemo add note --agent workbuddy --after counts --goal "把 deps/counts/list.txt 改成一句中文摘要" --out summary.txt --check "三项数值均与上游相符" --avoid "只写总数" | Out-Null
+$job = Invoke-CoordinationLabDemo dispatch note --request r1
 $job.instruction
 ```
 

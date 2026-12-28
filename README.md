@@ -1,8 +1,8 @@
-# AgentFlow
+# Coordination Lab
 
 **平时由 Codex 拆解、把关。额度用完时，把剩余任务一次交给飞书 CodeM 或 WorkBuddy，等 Codex 恢复后再逐项复核。**
 
-AgentFlow 是一个个人使用的本地调度工具。目标、材料、决策、任务关系和验收依据保存在同一个现场目录中。整理资料、核对数据、修改代码、制作原型或撰写报告都能沿用同一套流程。换工具或开新对话时，给出现场路径即可接续。
+Coordination Lab 是一个个人使用的本地调度工具。目标、材料、决策、任务关系和验收依据保存在同一个现场目录中。整理资料、核对数据、修改代码、制作原型或撰写报告都能沿用同一套流程。换工具或开新对话时，给出现场路径即可接续。
 
 [快速上手](#快速上手) · [接管与恢复](docs/agentflow-takeover.md) · [单项派工](docs/agentflow-guide.md) · [真实联调记录](docs/agentflow-v2-acceptance.md) · [更新日志](CHANGELOG.md)
 
@@ -10,7 +10,7 @@ AgentFlow 是一个个人使用的本地调度工具。目标、材料、决策�
 
 在仓库目录打开 Codex，给出目标、材料范围和允许使用的工具，试试下面这条指令。
 
-> 用 AgentFlow 处理 `D:\资料\订单.csv`，现场放在 `D:\任务\月报01`。先登记要求并准备接管入口。让 CodeM 核对退款和重复订单，再按区域汇总，写一页内部简报。你复算总额、订单数和客单价，缺项就定向退回。允许用本机 CodeM 和 WorkBuddy，保留原件，不外发。
+> 用 Coordination Lab 处理 `D:\资料\订单.csv`，现场放在 `D:\任务\月报01`。先登记要求并准备接管入口。让 CodeM 核对退款和重复订单，再按区域汇总，写一页内部简报。你复算总额、订单数和客单价，缺项就定向退回。允许用本机 CodeM 和 WorkBuddy，保留原件，不外发。
 
 ### Codex 中断时怎么继续
 
@@ -44,15 +44,15 @@ flowchart LR
 | 其他能读写指定目录的工具 | 通用任务卡，`--agent file` | 文件交接无需专用接口 |
 | 其他 ACP 客户端 | `AGENTFLOW_ACP_<工具名>` 环境变量 | 可配置本机启动命令，每个客户端需单独验证 |
 
-执行端使用各自已有的登录与权限。额度由用户自行管理。AgentFlow 不查询余额、不按用量切换工具，也不会在关闭主会话后自动推进任务。
+执行端使用各自已有的登录与权限。额度由用户自行管理。Coordination Lab 不查询余额、不按用量切换工具，也不会在关闭主会话后自动推进任务。
 
 ## 快速上手
 
 需要 **Python 3.12 或更新版本**。调度核心仅使用标准库，可直接从源码运行。下载 ZIP 解压或使用 Git 克隆均可。
 
 ```powershell
-git clone https://github.com/vonseven/AgentFlow.git
-Set-Location AgentFlow
+git clone https://github.com/vonseven/Coordination-Lab.git "Coordination Lab"
+Set-Location "Coordination Lab"
 python -B -X utf8 -m agentflow agents
 ```
 
@@ -63,7 +63,7 @@ python -B -X utf8 -m agentflow agents
 下面的 PowerShell 示例不调用模型。它在系统临时目录创建独立现场，模拟执行端写入一份清单，再由调度器检查。可在同一终端逐段运行。
 
 ```powershell
-$root = Join-Path ([IO.Path]::GetTempPath()) ("agentflow-" + [guid]::NewGuid().ToString("N"))
+$root = Join-Path ([IO.Path]::GetTempPath()) ("coordination-lab-" + [guid]::NewGuid().ToString("N"))
 $af = @("-B", "-X", "utf8", "-m", "agentflow", "--root", $root)
 
 python @af init "虚构库存核对"
